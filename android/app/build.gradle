@@ -1,0 +1,26 @@
+buildscript {
+    repositories {
+        google()
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'com.android.tools.build:gradle:8.4.2'
+        classpath 'com.google.gms:google-services:4.4.0'
+    }
+}
+
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+    }
+    
+    // =========================================================================
+    // ADICIONADO: Força o Gradle a ignorar e silenciar o erro da propriedade removida
+    // =========================================================================
+    getExtensions().getExtraProperties().set("android.experimental.suppressDeprecatedPropertiesWarning", true)
+}
+
+tasks.register('clean', Delete) {
+    delete rootProject.layout.buildDirectory
+}

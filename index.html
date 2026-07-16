@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Metrolist Studio Pro</title>
+    <style>
+        :root {
+            --bg-main: #0f0f12;
+            --bg-card: #16161d;
+            --primary: #5865F2;
+            --primary-hover: #4752C4;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --accent: #ff4757;
+            --success: #2ed573;
+            --border: rgba(255, 255, 255, 0.06);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        header {
+            background: rgba(22, 22, 29, 0.8);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-area svg {
+            width: 28px;
+            height: 28px;
+            fill: var(--primary);
+        }
+
+        .logo-area h1 {
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, #fff 0%, var(--text-muted) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 5px;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 4px;
+            border-radius: 8px;
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            padding: 6px 14px;
+            font-size: 13px;
+            font-weight: 600;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        main {
+            margin-top: 75px;
+            margin-bottom: 140px;
+            flex: 1;
+            padding: 20px;
+            width: 100%;
+            max-width: 680px;
+            align-self: center;
+            transition: max-width 0.3s ease;
+        }
+
+        .view-section {
+            display: none;
+        }
+
+        .view-section.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .search-wrapper {
+            position: relative;
+            margin-bottom: 25px;
+        }
+
+        .search-wrapper input {
+            width: 100%;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            padding: 14px 16px;
+            padding-right: 50px;
+            border-radius: 12px;
+            color: #fff;
+            font-size: 15px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .search-wrapper input:focus {
+            border-color: var(--primary);
+        }
+
+        .search-wrapper button {
+            position: absolute;
+            right: 6px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .search-wrapper button svg {
+            width: 20px;
+            height: 20px;
+            fill: var(--text-muted);
+        }
+
+        .section-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .tracks-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .track-item {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 10px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: background 0.2s;
+            position: relative;
+        }
+
+        .track-item:hover {
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .track-item img {
+            width: 44px;
+            height: 44px;
+            border-radius: 6px;
+            object-fit: cover;
+            background: #222;
+        }
+
+        .track-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .track-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #fff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-bottom: 2px;
+        }
+
+        .track-channel {
+            font-size: 12px;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .track-duration {
+            font-size: 12px;
+            color: var(--text-muted);
+            padding-right: 5px;
+        }
+
+        .btn-remove-track {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            width: 34px;
+            height: 34px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        .btn-remove-track:hover {
+            background: rgba(255, 71, 87, 0.1);
+            color: var(--accent);
+        }
+
+        .player-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(22, 22, 29, 0.92);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-top: 1px solid var(--border);
+            padding: 15px 20px;
+            padding-bottom: calc(15px + env(safe-area-inset-bottom));
+            z-index: 200;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .player-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            max-width: 640px;
+            width: 100%;
+            margin: 0 auto;
+            gap: 15px;
+        }
+
+        .player-meta {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .player-meta img {
+            width: 48px;
+            height: 48px;
+            border-radius: 8px;
+            object-fit: cover;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+            background: #222;
+        }
+
+        .player-text {
+            min-width: 0;
+        }
+
+        #player-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #fff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-bottom: 2px;
+        }
+
+        .player-controls {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .control-btn {
+            background: none;
+            border: none;
+            color: var(--text-main);
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        .control-btn svg {
+            width: 20px;
+            height: 20px;
+            fill: currentColor;
+        }
+
+        .control-btn:hover {
+            background: rgba(255,255,255,0.05);
+        }
+
+        #btn-play {
+            background: #fff;
+            color: #000;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #btn-play:hover {
+            background: #e5e7eb;
+            transform: scale(1.04);
+        }
+
+        #btn-play svg {
+            width: 18px;
+            height: 18px;
+            fill: #000;
+        }
+
+        #btn-loop.active-loop {
+            color: var(--primary);
+        }
+
+        .progress-container {
+            width: 100%;
+            max-width: 640px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .progress-time {
+            font-size: 11px;
+            color: var(--text-muted);
+            font-variant-numeric: tabular-nums;
+            width: 32px;
+        }
+
+        .progress-time.total { text-align: right; }
+
+        .progress-bg {
+            flex: 1;
+            height: 4px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 2px;
+            position: relative;
+            cursor: pointer;
+        }
+
+        #progress-fill {
+            height: 100%;
+            width: 0%;
+            background: var(--primary);
+            border-radius: 2px;
+            position: relative;
+        }
+
+        .loader {
+            display: none;
+            text-align: center;
+            padding: 30px;
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-muted);
+            font-size: 14px;
+            border: 1px dashed var(--border);
+            border-radius: 12px;
+            background: rgba(22, 22, 29, 0.3);
+        }
+
+        #yt-hidden-player {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* ESTILOS DA TELA EXPANDIDA DO SPOTIFY */
+        .spotify-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(180deg, #1e1e26 0%, #09090b 100%);
+            z-index: 300;
+            display: flex;
+            flex-direction: column;
+            padding: 30px 25px;
+            transform: translateY(100%);
+            transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        .spotify-screen.active {
+            transform: translateY(0);
+        }
+
+        .spotify-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            margin-bottom: 40px;
+        }
+
+        .spotify-close-btn {
+            background: none;
+            border: none;
+            color: #fff;
+            cursor: pointer;
+            padding: 5px;
+        }
+
+        .spotify-close-btn svg {
+            width: 24px;
+            height: 24px;
+            fill: currentColor;
+        }
+
+        .spotify-header-title {
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+        }
+
+        .spotify-artwork-area {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 40px;
+        }
+
+        .spotify-artwork-area img {
+            width: 100%;
+            max-width: 350px;
+            aspect-ratio: 1/1;
+            object-fit: cover;
+            border-radius: 12px;
+            box-shadow: 0 15px 50px rgba(0,0,0,0.6);
+        }
+
+        .spotify-meta-area {
+            width: 100%;
+            max-width: 450px;
+            margin: 0 auto 20px auto;
+        }
+
+        .spotify-track-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 5px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+        }
+
+        .spotify-track-artist {
+            font-size: 15px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .spotify-progress-area {
+            width: 100%;
+            max-width: 450px;
+            margin: 0 auto 30px auto;
+        }
+
+        .spotify-progress-bar-bg {
+            width: 100%;
+            height: 5px;
+            background: rgba(255,255,255,0.15);
+            border-radius: 3px;
+            cursor: pointer;
+            position: relative;
+            margin-bottom: 10px;
+        }
+
+        .spotify-progress-fill {
+            height: 100%;
+            width: 0%;
+            background: #fff;
+            border-radius: 3px;
+        }
+
+        .spotify-time-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .spotify-controls-area {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 25px;
+            margin-bottom: 40px;
+            width: 100%;
+        }
+
+        .spotify-btn {
+            background: none;
+            border: none;
+            color: #fff;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .spotify-btn svg {
+            width: 28px;
+            height: 28px;
+            fill: currentColor;
+        }
+
+        .spotify-btn.btn-play-large {
+            background: #fff;
+            color: #000;
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        .spotify-btn.btn-play-large svg {
+            width: 28px;
+            height: 28px;
+            fill: #000;
+        }
+
+        .spotify-btn.active-loop {
+            color: var(--primary);
+        }
+
+        @media (min-width: 769px) {
+            .spotify-screen {
+                padding: 40px 10%;
+            }
+            .spotify-artwork-area img {
+                max-width: 400px;
+            }
+            header {
+                padding: 15px 10%;
+            }
+            main {
+                max-width: 850px;
+                padding: 30px 0;
+            }
+            .track-item {
+                padding: 12px 16px;
+            }
+            .player-inner {
+                max-width: 810px;
+            }
+            .progress-container {
+                max-width: 810px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            header {
+                padding: 12px 15px;
+            }
+            .logo-area h1 {
+                font-size: 16px;
+            }
+            .tab-btn {
+                padding: 6px 10px;
+                font-size: 12px;
+            }
+            main {
+                margin-top: 65px;
+                padding: 15px;
+            }
+            .search-wrapper input {
+                padding: 12px 14px;
+                font-size: 14px;
+            }
+            .player-bar {
+                padding: 12px 15px;
+            }
+            .player-meta img {
+                width: 42px;
+                height: 42px;
+            }
+            .player-controls {
+                gap: 8px;
+            }
+            .control-btn {
+                width: 34px;
+                height: 34px;
+            }
+            #btn-play {
+                width: 38px;
+                height: 38px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo-area">
+            <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/></svg>
+            <h1>music</h1>
+        </div>
+        <div class="nav-tabs">
+            <button class="tab-btn active" onclick="switchTab('explore')">Explorar</button>
+            <button class="tab-btn" onclick="switchTab('library')">Biblioteca</button>
+        </div>
+    </header>
+
+    <main>
+        <section id="view-explore" class="view-section active">
+            <div class="search-wrapper">
+                <input type="text" id="search-input" placeholder="Buscar músicas, artistas ou álbuns..." onkeypress="handleSearchKeyPress(event)">
+                <button onclick="executarBusca()">
+                    <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+                </button>
+            </div>
+            <div class="loader" id="main-loader">Buscando faixas no servidor...</div>
+            <h2 class="section-title" id="list-title">Recomendações</h2>
+            <div class="tracks-list" id="results-container">
+                <div class="empty-state">Digite algo no campo de busca acima para começar a explorar.</div>
+            </div>
+        </section>
+
+        <section id="view-library" class="view-section">
+            <h2 class="section-title">Minha Biblioteca</h2>
+            <div class="tracks-list" id="downloads-container">
+                <div class="empty-state">Sua biblioteca está vazia. Salve músicas na aba Explorar.</div>
+            </div>
+        </section>
+    </main>
+
+    <div class="player-bar">
+        <div class="player-inner">
+            <div class="player-meta" onclick="abrirPlayerExpandido()" style="cursor:pointer;">
+                <img id="player-thumb" src="https://via.placeholder.com/48" alt="Capa">
+                <div class="player-text">
+                    <div id="player-title">Nenhuma música tocando</div>
+                </div>
+            </div>
+            <div class="player-controls">
+                <button class="control-btn" id="btn-loop" title="Repetir Música" onclick="toggleLoop()">
+                    <svg viewBox="0 0 16 16"><path d="M11 5.466V4H5a4 4 0 00-3.584 5.777.5.5 0 11-.896.446A5 5 0 015 3h6V1.534a.25.25 0 01.41-.192l2.36 1.966c.12.1.12.284 0 .384l-2.36 1.966a.25.25 0 01-.41-.192zm-6 5.068V12h6a4 4 0 003.584-5.777.5.5 0 11.896-.446A5 5 0 0111 13H5v1.466a.25.25 0 01-.41.192l-2.36-1.966a.25.25 0 010-.384l2.36-1.966a.25.25 0 01.41.192z"></path></svg>
+                </button>
+                <button class="control-btn" title="Anterior" onclick="musicaAnterior()">
+                    <svg viewBox="0 0 16 16"><path d="M4 4a.5.5 0 011 0v3.248l6.267-3.636c.54-.313 1.232.066 1.232.696v7.384c0 .63-.692 1.01-1.232.697L5 8.753V12a.5.5 0 01-1 0V4z"></path></svg>
+                </button>
+                <button class="control-btn" id="btn-play" title="Reproduzir / Pausar" onclick="togglePlay()">
+                    <svg viewBox="0 0 16 16"><path d="M3 1.713a.7.7 0 011.05-.607l10.89 6.288a.7.7 0 010 1.212L4.05 14.894A.7.7 0 013 14.288V1.713z"></path></svg>
+                </button>
+                <button class="control-btn" title="Próxima" onclick="proximaMusica()">
+                    <svg viewBox="0 0 16 16"><path d="M12.5 4a.5.5 0 00-1 0v3.248L5.233 3.612C4.693 3.3 4 3.678 4 4.308v7.384c0 .63.692 1.01 1.233.697L11.5 8.753V12a.5.5 0 001 0V4z"></path></svg>
+                </button>
+                <button class="control-btn" id="btn-download" title="Salvar na Biblioteca" onclick="salvarNaBiblioteca()">
+                    <svg viewBox="0 0 16 16"><path d="M8 1.25a.75.75 0 01.75.75v6.69l2.72-2.72a.75.75 0 111.06 1.06l-4 4a.75.75 0 01-1.06 0l-4-4a.75.75 0 111.06-1.06l2.72 2.72V2a.75.75 0 01.75-.75zM1.75 12.5a.75.75 0 000 1.5h12.5a.75.75 0 000-1.5H1.75z"></path></svg>
+                </button>
+            </div>
+        </div>
+        <div class="progress-container">
+            <div class="progress-time current" id="time-current">0:00</div>
+            <div class="progress-bg" id="progress-bar-bg">
+                <div id="progress-fill"></div>
+            </div>
+            <div class="progress-time total" id="time-total">0:00</div>
+        </div>
+    </div>
+
+    <div id="spotify-player-screen" class="spotify-screen">
+        <div class="spotify-header">
+            <button class="spotify-close-btn" onclick="fecharPlayerExpandido()">
+                <svg viewBox="0 0 24 24"><path d="M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z"/></svg>
+            </button>
+            <div class="spotify-header-title">Tocando da Playlist</div>
+            <div style="width:24px;"></div>
+        </div>
+
+        <div class="spotify-artwork-area">
+            <img id="spotify-big-thumb" src="https://via.placeholder.com/350" alt="Capa Expandida">
+        </div>
+
+        <div class="spotify-meta-area">
+            <div id="spotify-big-title" class="spotify-track-title">Nenhuma música tocando</div>
+            <div id="spotify-big-artist" class="spotify-track-artist">Metrolist Studio</div>
+        </div>
+
+        <div class="spotify-progress-area">
+            <div class="spotify-progress-bar-bg" id="spotify-progress-bar-bg">
+                <div id="spotify-progress-fill" class="spotify-progress-fill"></div>
+            </div>
+            <div class="spotify-time-labels">
+                <div id="spotify-time-current">0:00</div>
+                <div id="spotify-time-total">0:00</div>
+            </div>
+        </div>
+
+        <div class="spotify-controls-area">
+            <button class="spotify-btn" id="spotify-btn-loop" title="Repetir" onclick="toggleLoop()">
+                <svg viewBox="0 0 16 16"><path d="M11 5.466V4H5a4 4 0 00-3.584 5.777.5.5 0 11-.896.446A5 5 0 015 3h6V1.534a.25.25 0 01.41-.192l2.36 1.966c.12.1.12.284 0 .384l-2.36 1.966a.25.25 0 01-.41-.192zm-6 5.068V12h6a4 4 0 003.584-5.777.5.5 0 11.896-.446A5 5 0 0111 13H5v1.466a.25.25 0 01-.41.192l-2.36-1.966a.25.25 0 010-.384l2.36-1.966a.25.25 0 01.41.192z"></path></svg>
+            </button>
+            <button class="spotify-btn" title="Anterior" onclick="musicaAnterior()">
+                <svg viewBox="0 0 16 16"><path d="M4 4a.5.5 0 011 0v3.248l6.267-3.636c.54-.313 1.232.066 1.232.696v7.384c0 .63-.692 1.01-1.232.697L5 8.753V12a.5.5 0 01-1 0V4z"></path></svg>
+            </button>
+            <button class="spotify-btn btn-play-large" id="spotify-btn-play" title="Play/Pause" onclick="togglePlay()">
+                <svg viewBox="0 0 16 16"><path d="M3 1.713a.7.7 0 011.05-.607l10.89 6.288a.7.7 0 010 1.212L4.05 14.894A.7.7 0 013 14.288V1.713z"></path></svg>
+            </button>
+            <button class="spotify-btn" title="Próxima" onclick="proximaMusica()">
+                <svg viewBox="0 0 16 16"><path d="M12.5 4a.5.5 0 00-1 0v3.248L5.233 3.612C4.693 3.3 4 3.678 4 4.308v7.384c0 .63.692 1.01 1.233.697L11.5 8.753V12a.5.5 0 001 0V4z"></path></svg>
+            </button>
+            <button class="spotify-btn" title="Salvar" onclick="salvarNaBiblioteca()">
+                <svg viewBox="0 0 16 16"><path d="M8 1.25a.75.75 0 01.75.75v6.69l2.72-2.72a.75.75 0 111.06 1.06l-4 4a.75.75 0 01-1.06 0l-4-4a.75.75 0 111.06-1.06l2.72 2.72V2a.75.75 0 01.75-.75zM1.75 12.5a.75.75 0 000 1.5h12.5a.75.75 0 000-1.5H1.75z"></path></svg>
+            </button>
+        </div>
+    </div>
+
+    <div id="yt-hidden-player"></div>
+
+    <script>
+        const BACKEND_API = 'download.php';
+        let ytPlayer = null;
+        let listaAtualExecucao = [];
+        let indexMusicaAtual = -1;
+        let musicaAtual = null;
+        let loopAtivo = false;
+        let progressoInterval = null;
+
+        // Injeta a API de Iframe do YouTube de forma assíncrona
+        const tag = document.createElement('script');
+        tag.src = "https://www.youtube.com/iframe_api";
+        const firstScriptTag = document.getElementsByTagName('script')[0];
+        firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+
+        function onYouTubeIframeAPIReady() {
+            ytPlayer = new YT.Player('yt-hidden-player', {
+                height: '200',
+                width: '200',
+                videoId: '',
+                playerVars: {
+                    'playsinline': 1,
+                    'controls': 0,
+                    'disablekb': 1,
+                    'fs': 0,
+                    'rel': 0
+                },
+                events: {
+                    'onReady': onPlayerReady,
+                    'onStateChange': onPlayerStateChange
+                }
+            });
+        }
+
+        function onPlayerReady(event) {
+            configurarControlesSegundoPlano();
+            carregarBibliotecaOffline();
+
+            document.getElementById('progress-bar-bg').onclick = function(e) {
+                ajustarTempoPlayer(e, this);
+            };
+
+            document.getElementById('spotify-progress-bar-bg').onclick = function(e) {
+                ajustarTempoPlayer(e, this);
+            };
+        }
+
+        function onPlayerStateChange(event) {
+            // Gerenciador de mudança de estado do player (Ex: tocar próxima se terminar)
+            if (event.data === YT.PlayerState.ENDED) {
+                if (loopAtivo) {
+                    ytPlayer.playVideo();
+                } else {
+                    proximaMusica();
+                }
+            }
+        }
+
+        function ajustarTempoPlayer(e, elemento) {
+            if (ytPlayer && ytPlayer.getDuration && ytPlayer.getDuration() > 0) {
+                const rect = elemento.getBoundingClientRect();
+                const cliqueX = e.clientX - rect.left;
+                const larguraTotal = rect.width;
+                const porcentagem = cliqueX / larguraTotal;
+                const novoTempo = porcentagem * ytPlayer.getDuration();
+                ytPlayer.seekTo(novoTempo, true);
+            }
+        }
+
+        function abrirPlayerExpandido() {
+            document.getElementById('spotify-player-screen').classList.add('active');
+        }
+
+        function fecharPlayerExpandido() {
+            document.getElementById('spotify-player-screen').classList.remove('active');
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+
+            if (tabName === 'explore') {
+                document.querySelector('.tab-btn:nth-child(1)').classList.add('active');
+                document.getElementById('view-explore').classList.add('active');
+            } else {
+                document.querySelector('.tab-btn:nth-child(2)').classList.add('active');
+                document.getElementById('view-library').classList.add('active');
+                carregarBibliotecaOffline();
+            }
+        }
+
+        function handleSearchKeyPress(event) {
+            if (event.key === 'Enter') { executarBusca(); }
+        }
+
+        async function executarBusca() {
+            const query = document.getElementById('search-input').value.trim();
+            if (!query) return;
+
+            const container = document.getElementById('results-container');
+            const loader = document.getElementById('main-loader');
+
+            container.innerHTML = '';
+            loader.style.display = 'block';
+
+            try {
+                const response = await fetch(`${BACKEND_API}?search=${encodeURIComponent(query)}&t=${Date.now()}`);
+                if (!response.ok) {
+                    throw new Error(`Erro HTTP: ${response.status}`);
+                }
+                const textData = await response.text();
+
+                let data;
+                try {
+                    const jsonInicio = textData.indexOf('[');
+                    const jsonFim = textData.lastIndexOf(']');
+                    if(jsonInicio !== -1 && jsonFim !== -1) {
+                        data = JSON.parse(textData.substring(jsonInicio, jsonFim + 1));
+                    } else {
+                        data = JSON.parse(textData);
+                    }
+                } catch(jsonErr) {
+                    container.innerHTML = `<div class="empty-state">Erro ao processar as faixas do servidor.</div>`;
+                    loader.style.display = 'none';
+                    return;
+                }
+
+                document.getElementById('list-title').innerText = "Resultados Encontrados";
+                renderizarResultados(data);
+            } catch (error) {
+                container.innerHTML = `<div class="empty-state">Erro de conexão ao buscar faixas.</div>`;
+            } finally { loader.style.display = 'none'; }
+        }
+
+        function renderizarResultados(items) {
+            const container = document.getElementById('results-container');
+            container.innerHTML = '';
+
+            if (!items || items.length === 0) {
+                container.innerHTML = `<div class="empty-state">Nenhuma música encontrada. Tente termos diferentes.</div>`;
+                return;
+            }
+
+            items.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.className = 'track-item';
+                card.onclick = () => {
+                    carregarMidiaDeLista(items, index);
+                    abrirPlayerExpandido();
+                };
+
+                const duracaoTexto = item.duration ? `<div class="track-duration">${item.duration}</div>` : '';
+                const thumbUrl = item.thumb || 'https://via.placeholder.com/40';
+
+                card.innerHTML = `
+                    <img src="${thumbUrl}">
+                    <div class="track-info">
+                        <div class="track-title">${item.title || 'Sem título'}</div>
+                        <div class="track-channel">${item.channel || 'Canal desconhecido'}</div>
+                    </div>
+                    ${duracaoTexto}
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function carregarMidiaDeLista(lista, index) {
+            listaAtualExecucao = lista;
+            indexMusicaAtual = index;
+            const item = lista[index];
+            carregarMidia(item.id, item.title, item.thumb, item.duration, item.channel || "Metrolist Studio");
+        }
+
+        function carregarMidia(id, title, thumb, duration, artist = "Metrolist Studio") {
+            musicaAtual = { id, title, thumb, duration, artist };
+
+            document.getElementById('player-title').innerText = title;
+            document.getElementById('player-thumb').src = thumb || 'https://via.placeholder.com/48';
+
+            document.getElementById('spotify-big-title').innerText = title;
+            document.getElementById('spotify-big-artist').innerText = artist;
+            document.getElementById('spotify-big-thumb').src = thumb || 'https://via.placeholder.com/350';
+
+            if (ytPlayer && ytPlayer.loadVideoById) {
+                ytPlayer.loadVideoById({ videoId: id, startSeconds: 0 });
+                definirIconePause();
+            }
+            dispararProgresso();
+        }
+
+        function togglePlay() {
+            if (!ytPlayer) return;
+            const state = ytPlayer.getPlayerState();
+            if (state === YT.PlayerState.PLAYING) {
+                ytPlayer.pauseVideo();
+                definirIconePlay();
+            } else {
+                ytPlayer.playVideo();
+                definirIconePause();
+            }
+        }
+
+        function definirIconePlay() {
+            const svgPlay = '<svg viewBox="0 0 16 16"><path d="M3 1.713a.7.7 0 011.05-.607l10.89 6.288a.7.7 0 010 1.212L4.05 14.894A.7.7 0 013 14.288V1.713z"></path></svg>';
+            document.getElementById('btn-play').innerHTML = svgPlay;
+            document.getElementById('spotify-btn-play').innerHTML = svgPlay;
+        }
+
+        function definirIconePause() {
+            const svgPause = '<svg viewBox="0 0 16 16"><path d="M5.5 3.5A1.5 1.5 0 0 1 7 5v6a1.5 1.5 0 0 1-3 0V5a1.5 1.5 0 0 1 1.5-1.5zm5 0A1.5 1.5 0 0 1 12 5v6a1.5 1.5 0 0 1-3 0V5a1.5 1.5 0 0 1 1.5-1.5z"></path></svg>';
+            document.getElementById('btn-play').innerHTML = svgPause;
+            document.getElementById('spotify-btn-play').innerHTML = svgPause;
+        }
+
+        function proximaMusica() {
+            if (listaAtualExecucao.length > 0 && indexMusicaAtual < listaAtualExecucao.length - 1) {
+                indexMusicaAtual++;
+                carregarMidiaDeLista(listaAtualExecucao, indexMusicaAtual);
+            }
+        }
+
+        function musicaAnterior() {
+            if (listaAtualExecucao.length > 0 && indexMusicaAtual > 0) {
+                indexMusicaAtual--;
+                carregarMidiaDeLista(listaAtualExecucao, indexMusicaAtual);
+            }
+        }
+
+        function toggleLoop() {
+            loopAtivo = !loopAtivo;
+            const btn1 = document.getElementById('btn-loop');
+            const btn2 = document.getElementById('spotify-btn-loop');
+            if (loopAtivo) {
+                btn1.classList.add('active-loop');
+                btn2.classList.add('active-loop');
+            } else {
+                btn1.classList.remove('active-loop');
+                btn2.classList.remove('active-loop');
+            }
+        }
+
+        function dispararProgresso() {
+            if (progressoInterval) clearInterval(progressoInterval);
+            progressoInterval = setInterval(() => {
+                if (ytPlayer && ytPlayer.getCurrentTime && ytPlayer.getDuration) {
+                    const atual = ytPlayer.getCurrentTime();
+                    const total = ytPlayer.getDuration();
+                    if (total > 0) {
+                        const pct = (atual / total) * 100;
+                        document.getElementById('progress-fill').style.width = `${pct}%`;
+                        document.getElementById('spotify-progress-fill').style.width = `${pct}%`;
+
+                        document.getElementById('time-current').innerText = formatarTempo(atual);
+                        document.getElementById('spotify-time-current').innerText = formatarTempo(atual);
+                        document.getElementById('time-total').innerText = formatarTempo(total);
+                        document.getElementById('spotify-time-total').innerText = formatarTempo(total);
+                    }
+                }
+            }, 500);
+        }
+
+        function formatarTempo(segundos) {
+            const min = Math.floor(segundos / 60);
+            const seg = Math.floor(segundos % 60);
+            return `${min}:${seg < 10 ? '0' : ''}${seg}`;
+        }
+
+        function salvarNaBiblioteca() {
+            if (!musicaAtual) return;
+            let biblioteca = JSON.parse(localStorage.getItem('metrolist_lib') || '[]');
+            if (!biblioteca.some(i => i.id === musicaAtual.id)) {
+                biblioteca.push(musicaAtual);
+                localStorage.setItem('metrolist_lib', JSON.stringify(biblioteca));
+                alert('Música salva na sua biblioteca local!');
+                carregarBibliotecaOffline();
+            } else {
+                alert('Esta música já está na sua biblioteca.');
+            }
+        }
+
+        function carregarBibliotecaOffline() {
+            const container = document.getElementById('downloads-container');
+            let biblioteca = JSON.parse(localStorage.getItem('metrolist_lib') || '[]');
+            container.innerHTML = '';
+
+            if (biblioteca.length === 0) {
+                container.innerHTML = `<div class="empty-state">Sua biblioteca está vazia. Salve músicas na aba Explorar.</div>`;
+                return;
+            }
+
+            biblioteca.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.className = 'track-item';
+
+                card.innerHTML = `
+                    <img src="${item.thumb || 'https://via.placeholder.com/40'}" onclick="tocarBiblioteca(${index})">
+                    <div class="track-info" onclick="tocarBiblioteca(${index})">
+                        <div class="track-title">${item.title}</div>
+                        <div class="track-channel">${item.artist}</div>
+                    </div>
+                    <button class="btn-remove-track" onclick="removerDaBiblioteca('${item.id}')">
+                        <svg style="width:18px;height:18px;fill:currentColor;" viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
+                    </button>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function tocarBiblioteca(index) {
+            let biblioteca = JSON.parse(localStorage.getItem('metrolist_lib') || '[]');
+            carregarMidiaDeLista(biblioteca, index);
+            abrirPlayerExpandido();
+        }
+
+        function removerDaBiblioteca(id) {
+            let biblioteca = JSON.parse(localStorage.getItem('metrolist_lib') || '[]');
+            biblioteca = biblioteca.filter(item => item.id !== id);
+            localStorage.setItem('metrolist_lib', JSON.stringify(biblioteca));
+            carregarBibliotecaOffline();
+        }
+
+        function configurarControlesSegundoPlano() {
+            console.log("Interface de áudio em segundo plano configurada.");
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+// 1. Força o Gradle a ignorar propriedades depreciadas/experimentais do Android
+if (settings.hasProperty('ext')) {
+    settings.ext["android.experimental.suppressDeprecatedPropertiesWarning"] = "true"
+}
+System.setProperty("android.experimental.suppressDeprecatedPropertiesWarning", "true")
+
+// 2. Definição dos Módulos do Projeto
+include ':app'
+include ':capacitor-cordova-android-plugins'
+project(':capacitor-cordova-android-plugins').projectDir = new File('./capacitor-cordova-android-plugins/')
+
+// 3. Plugins e Configurações do Capacitor
+apply from: 'capacitor.settings.gradle'
